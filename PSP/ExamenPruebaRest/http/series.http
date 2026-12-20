@@ -1,0 +1,90 @@
+###############################################################################
+#  PRUEBAS CRUD DE SERIES  (Serie -> Temporadas -> Episodios)
+#  Datos iniciales (data.sql): 1 Breaking Bad, 2 Dark, 3 The Office
+#  Ejecuta en orden: el POST guarda el id creado en {{serieId}}.
+###############################################################################
+
+@host = http://localhost:8080
+
+
+### 1. Listar todas -> 200 + array con temporadas y episodios anidados
+GET {{host}}/rest/series
+
+### 2. Una por id -> 200
+GET {{host}}/rest/series/1
+
+### 3. Id que no existe -> 404
+GET {{host}}/rest/series/999
+
+
+### 4. Crear serie con temporadas y episodios -> 201 Created
+#  Un solo save() guarda los 3 niveles gracias a cascade = ALL.
+POST {{host}}/rest/series
+Content-Type: application/json
+
+{
+  "titulo": "Stranger Things",
+  "plataforma": "Netflix",
+  "temporadas": [
+    {
+      "numero": 1,
+      "anioEstreno": 2016,
+      "episodios": [
+        { "numero": 1, "titulo": "La desaparición de Will Byers", "duracionMinutos": 48, "valoracion": 8.5 },
+        { "numero": 2, "titulo": "La loca de la calle Maple", "duracionMinutos": 55, "valoracion": 8.3 }
+      ]
+    },
+    {
+      "numero": 2,
+      "anioEstreno": 2017,
+      "episodios": [
+        { "numero": 1, "titulo": "MADMAX", "duracionMinutos": 48, "valoracion": 8.2 }
+      ]
+    }
+  ]
+}
+
+> {%
+    client.global.set("serieId", response.body.id);
+    client.log("Serie creada con id " + response.body.id);
+%}
+
+### 5. Comprobar que se ha creado
+GET {{host}}/rest/series/{{serieId}}
+
+
+### 6. Actualizar -> 200
+#  OJO: el PUT REEMPLAZA las temporadas. Las antiguas se borran
+#  (orphanRemoval = true) y se crean estas nuevas con ids nuevos.
+PUT {{host}}/rest/series/{{serieId}}
+Content-Type: application/json
+
+{
+  "titulo": "Stranger Things (editada)",
+  "plataforma": "Netflix",
+  "temporadas": [
+    {
+      "numero": 1,
+      "anioEstreno": 2016,
+      "episodios": [
+        { "numero": 1, "titulo": "Capítulo uno", "duracionMinutos": 48, "valoracion": 9.0 }
+      ]
+    }
+  ]
+}
+
+### 7. Actualizar una que no existe -> 404
+PUT {{host}}/rest/series/999
+Content-Type: application/json
+
+{ "titulo": "No existe", "plataforma": "-", "temporadas": [] }
+
+
+### 8. Borrar -> 204 No Content (borra también temporadas y episodios en cascada)
+DELETE {{host}}/rest/series/{{serieId}}
+
+### 9. Borrarla otra vez -> 404
+DELETE {{host}}/rest/series/{{serieId}}
+
+### 10. Ya no existe -> 404
+GET {{host}}/rest/series/{{serieId}}
