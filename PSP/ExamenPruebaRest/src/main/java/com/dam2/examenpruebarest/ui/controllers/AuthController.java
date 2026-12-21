@@ -1,9 +1,9 @@
 package com.dam2.examenpruebarest.ui.controllers;
 
 import com.dam2.examenpruebarest.domain.modelo.Usuario;
-import com.dam2.examenpruebarest.ui.dto.*;
-import com.dam2.examenpruebarest.ui.service.AuthService;
+import com.dam2.examenpruebarest.domain.service.AuthService;
 
+import com.dam2.examenpruebarest.ui.dto.login.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 

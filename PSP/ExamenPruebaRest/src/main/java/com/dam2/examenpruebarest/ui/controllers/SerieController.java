@@ -3,6 +3,7 @@ package com.dam2.examenpruebarest.ui.controllers;
 import com.dam2.examenpruebarest.domain.modelo.Serie;
 import com.dam2.examenpruebarest.domain.useCases.SerieServicios;
 import com.dam2.examenpruebarest.ui.dto.SerieDTO;
+import com.dam2.examenpruebarest.ui.interceptor.RequiresAuth;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,12 @@ import java.util.Optional;
  *  POST   /rest/series        -> 201 + serie creada
  *  PUT    /rest/series/{id}   -> 200 + serie actualizada | 404
  *  DELETE /rest/series/{id}   -> 204 | 404
+ *
+ *  Sin sesión iniciada, TODAS devuelven 401 (lo hace AuthInterceptor).
+ *
+ *  @RequiresAuth puesto en la CLASE protege todos sus métodos.
+ *  Si solo quisieras proteger algunos (p. ej. POST/PUT/DELETE y dejar
+ *  los GET libres), quítalo de aquí y ponlo encima de cada método.
  */
 @RestController
 @RequestMapping("/rest/series")

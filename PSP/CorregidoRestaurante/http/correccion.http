@@ -1,0 +1,391 @@
+###############################################################################
+#  CORRECCIÓN AUTOMÁTICA DEL SIMULACRO
+#
+#  - Arranca la app (recién arrancada: la BD se reinicia) y MailHog.
+#  - Ejecuta TODO el archivo en orden ("Run All" en IntelliJ).
+#  - Cada petición comprueba su código de estado: verás ✔ o ✘ en la pestaña
+#    "Tests" del panel de resultados.
+#  - IntelliJ guarda la cookie JSESSIONID y la reenvía sola.
+###############################################################################
+
+@host = http://localhost:8080
+@mailhog = http://localhost:8025
+@username = examen
+@password = 1234
+@email = examen@test.com
+
+
+###############################################################################
+#  PARTE 2 (antes de nada): sin sesión
+###############################################################################
+
+### P2.1 GET es público -> 200
+GET {{host}}/rest/restaurantes
+
+> {% client.test("P2.1 GET público -> 200", () => client.assert(response.status === 200, "Recibido " + response.status)); %}
+
+### P2.2 POST sin login -> 401
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{ "nombre": "Sin login", "ciudad": "Madrid", "menus": [] }
+
+> {% client.test("P2.2 POST sin login -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+### P2.3 /me sin sesión -> 401
+GET {{host}}/api/auth/me
+
+> {% client.test("P2.3 /me sin sesión -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+
+###############################################################################
+#  PARTE 1: registro, activación, login
+###############################################################################
+
+### P1.1 Registro correcto -> 201
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "{{username}}", "password": "{{password}}", "email": "{{email}}", "nombre": "Examinado" }
+
+> {% client.test("P1.1 Registro -> 201", () => client.assert(response.status === 201, "Recibido " + response.status)); %}
+
+### P1.2 Username repetido -> 409
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "{{username}}", "password": "x", "email": "otro@test.com", "nombre": "X" }
+
+> {% client.test("P1.2 Username repetido -> 409", () => client.assert(response.status === 409, "Recibido " + response.status)); %}
+
+### P1.3 Email repetido -> 409
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "otro", "password": "x", "email": "{{email}}", "nombre": "X" }
+
+> {% client.test("P1.3 Email repetido -> 409", () => client.assert(response.status === 409, "Recibido " + response.status)); %}
+
+### P1.4 Falta password -> 400
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "sinpass", "email": "sinpass@test.com" }
+
+> {% client.test("P1.4 Falta password -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+### P1.5 Login con cuenta sin activar -> 403
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{username}}", "password": "{{password}}" }
+
+> {% client.test("P1.5 Sin activar -> 403", () => client.assert(response.status === 403, "Recibido " + response.status)); %}
+
+### P1.6 Login con contraseña mala -> 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{username}}", "password": "mala" }
+
+> {% client.test("P1.6 Contraseña mala -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+### P1.7 Login con usuario inexistente -> 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "fantasma", "password": "1234" }
+
+> {% client.test("P1.7 Usuario inexistente -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+### P1.8 Leer el código del correo en MailHog
+GET {{mailhog}}/api/v2/search?kind=to&query={{email}}
+
+> {%
+    client.test("P1.8 Ha llegado el correo a MailHog", () => client.assert(response.body.total > 0, "No hay correos para {{email}}"));
+    const cuerpo = response.body.items[0].Content.Body;
+    const codigo = cuerpo.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)[0];
+    client.global.set("codigo", codigo);
+%}
+
+### P1.9 Código falso -> 404
+GET {{host}}/api/auth/activar?codigo=codigo-falso
+
+> {% client.test("P1.9 Código falso -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P1.10 Código correcto -> 200
+GET {{host}}/api/auth/activar?codigo={{codigo}}
+
+> {% client.test("P1.10 Activar -> 200", () => client.assert(response.status === 200, "Recibido " + response.status)); %}
+
+### P1.11 Mismo código otra vez -> 404
+GET {{host}}/api/auth/activar?codigo={{codigo}}
+
+> {% client.test("P1.11 Código reutilizado -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P1.12 Login correcto -> 200 y sin password en la respuesta
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "{{username}}", "password": "{{password}}" }
+
+> {%
+    client.test("P1.12 Login -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P1.12 La respuesta NO incluye password", () => client.assert(response.body.password === undefined, "Se está devolviendo la contraseña"));
+%}
+
+### P1.13 /me con sesión -> 200
+GET {{host}}/api/auth/me
+
+> {%
+    client.test("P1.13 /me -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P1.13 /me devuelve el usuario", () => client.assert(response.body.username === "examen", "username: " + response.body.username));
+%}
+
+
+###############################################################################
+#  PARTE 3: CRUD (ya con sesión)
+###############################################################################
+
+### P3.1 Filtrar por ciudad sin distinguir mayúsculas -> 2 de Madrid
+GET {{host}}/rest/restaurantes?ciudad=madrid
+
+> {%
+    client.test("P3.1 ?ciudad=madrid -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P3.1 Devuelve 2 restaurantes", () => client.assert(response.body.length === 2, "Devuelve " + response.body.length));
+%}
+
+### P3.2 Ciudad sin restaurantes -> lista vacía
+GET {{host}}/rest/restaurantes?ciudad=Bilbao
+
+> {% client.test("P3.2 ?ciudad=Bilbao -> []", () => client.assert(response.status === 200 && response.body.length === 0, "Recibido " + response.status)); %}
+
+### P3.3 Por id -> 200 con menús y platos
+GET {{host}}/rest/restaurantes/1
+
+> {%
+    client.test("P3.3 GET /1 -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P3.3 Trae 2 menús", () => client.assert(response.body.menus.length === 2, "Menús: " + response.body.menus.length));
+%}
+
+### P3.4 Id inexistente -> 404
+GET {{host}}/rest/restaurantes/999
+
+> {% client.test("P3.4 GET /999 -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P3.5 Crear -> 201 con ids generados
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{
+  "nombre": "Pizzería Napoli",
+  "ciudad": "Sevilla",
+  "menus": [
+    {
+      "nombre": "Menú pizza",
+      "disponible": true,
+      "platos": [
+        { "nombre": "Bruschetta", "categoria": "ENTRANTE", "precio": 5.5, "vegetariano": true },
+        { "nombre": "Pizza diavola", "categoria": "PRINCIPAL", "precio": 11.0, "vegetariano": false }
+      ]
+    }
+  ]
+}
+
+> {%
+    client.test("P3.5 POST -> 201", () => client.assert(response.status === 201, "Recibido " + response.status));
+    client.test("P3.5 Tiene id", () => client.assert(response.body.id != null, "Sin id"));
+    client.test("P3.5 Los platos tienen id", () => client.assert(response.body.menus[0].platos[0].id != null, "Platos sin id"));
+    client.global.set("nuevoId", response.body.id);
+%}
+
+### P3.6 Nombre repetido (con otras mayúsculas) -> 409
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{ "nombre": "PIZZERÍA NAPOLI", "ciudad": "Cádiz", "menus": [] }
+
+> {% client.test("P3.6 Nombre repetido -> 409", () => client.assert(response.status === 409, "Recibido " + response.status)); %}
+
+### P3.7 Ciudad vacía -> 400
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{ "nombre": "Sin ciudad", "ciudad": "  ", "menus": [] }
+
+> {% client.test("P3.7 Ciudad vacía -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+### P3.8 Precio 0 -> 400
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{
+  "nombre": "Precio cero", "ciudad": "Madrid",
+  "menus": [ { "nombre": "M", "disponible": true,
+    "platos": [ { "nombre": "Gratis", "categoria": "POSTRE", "precio": 0, "vegetariano": true } ] } ]
+}
+
+> {% client.test("P3.8 Precio 0 -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+### P3.9 Categoría no válida -> 400
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{
+  "nombre": "Categoría mala", "ciudad": "Madrid",
+  "menus": [ { "nombre": "M", "disponible": true,
+    "platos": [ { "nombre": "Caña", "categoria": "BEBIDA", "precio": 2.0, "vegetariano": true } ] } ]
+}
+
+> {% client.test("P3.9 Categoría BEBIDA -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+### P3.10 Menú sin nombre -> 400
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{ "nombre": "Menú sin nombre", "ciudad": "Madrid", "menus": [ { "disponible": true, "platos": [] } ] }
+
+> {% client.test("P3.10 Menú sin nombre -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+### P3.11 Sin "menus" en el JSON -> NO es error, 201 con lista vacía
+POST {{host}}/rest/restaurantes
+Content-Type: application/json
+
+{ "nombre": "Bar sin carta", "ciudad": "Bilbao" }
+
+> {% client.test("P3.11 Sin menus -> 201", () => client.assert(response.status === 201, "Recibido " + response.status)); %}
+
+### P3.12 PUT: cambia todo y sustituye los menús -> 200
+PUT {{host}}/rest/restaurantes/{{nuevoId}}
+Content-Type: application/json
+
+{
+  "nombre": "Pizzería Napoli 2.0",
+  "ciudad": "Sevilla",
+  "menus": [
+    { "nombre": "Menú infantil", "disponible": true,
+      "platos": [ { "nombre": "Pizza margarita", "categoria": "PRINCIPAL", "precio": 7.0, "vegetariano": true } ] },
+    { "nombre": "Menú postres", "disponible": false,
+      "platos": [ { "nombre": "Tiramisú", "categoria": "POSTRE", "precio": 4.5, "vegetariano": true } ] }
+  ]
+}
+
+> {%
+    client.test("P3.12 PUT -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P3.12 Nombre actualizado", () => client.assert(response.body.nombre === "Pizzería Napoli 2.0", response.body.nombre));
+    client.test("P3.12 Ahora tiene 2 menús (no 3)", () => client.assert(response.body.menus.length === 2, "Menús: " + response.body.menus.length));
+%}
+
+### P3.13 PUT manteniendo su propio nombre -> 200 (no es conflicto)
+PUT {{host}}/rest/restaurantes/{{nuevoId}}
+Content-Type: application/json
+
+{ "nombre": "Pizzería Napoli 2.0", "ciudad": "Málaga", "menus": [] }
+
+> {% client.test("P3.13 Mismo nombre -> 200", () => client.assert(response.status === 200, "Recibido " + response.status)); %}
+
+### P3.14 PUT con el nombre de OTRO restaurante -> 409
+PUT {{host}}/rest/restaurantes/{{nuevoId}}
+Content-Type: application/json
+
+{ "nombre": "la tasca de lola", "ciudad": "Málaga", "menus": [] }
+
+> {% client.test("P3.14 Nombre de otro -> 409", () => client.assert(response.status === 409, "Recibido " + response.status)); %}
+
+### P3.15 PUT de id inexistente -> 404
+PUT {{host}}/rest/restaurantes/999
+Content-Type: application/json
+
+{ "nombre": "No existo", "ciudad": "Madrid", "menus": [] }
+
+> {% client.test("P3.15 PUT /999 -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P3.16 PUT con datos no válidos -> 400
+PUT {{host}}/rest/restaurantes/{{nuevoId}}
+Content-Type: application/json
+
+{ "nombre": "", "ciudad": "Málaga", "menus": [] }
+
+> {% client.test("P3.16 PUT nombre vacío -> 400", () => client.assert(response.status === 400, "Recibido " + response.status)); %}
+
+
+###############################################################################
+#  PARTE 4: lógica extra
+###############################################################################
+
+### P4.1 Vegetarianos del restaurante 1 -> Flan (3.5) y Gazpacho (4.5), en ese orden
+GET {{host}}/rest/restaurantes/1/platos/vegetarianos
+
+> {%
+    client.test("P4.1 -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P4.1 Son 2 platos", () => client.assert(response.body.length === 2, "Platos: " + response.body.length));
+    client.test("P4.1 Ordenados por precio", () => client.assert(response.body[0].nombre === "Flan casero" && response.body[1].nombre === "Gazpacho", JSON.stringify(response.body.map(p => p.nombre))));
+%}
+
+### P4.2 Vegetarianos de restaurante inexistente -> 404
+GET {{host}}/rest/restaurantes/999/platos/vegetarianos
+
+> {% client.test("P4.2 -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P4.3 Activar el menú 2 del restaurante 1 (estaba a false) -> 200 y true
+PATCH {{host}}/rest/restaurantes/1/menus/2/disponibilidad
+
+> {%
+    client.test("P4.3 PATCH -> 200", () => client.assert(response.status === 200, "Recibido " + response.status));
+    client.test("P4.3 Ahora disponible = true", () => client.assert(response.body.disponible === true, "disponible: " + response.body.disponible));
+%}
+
+### P4.4 Otra vez -> vuelve a false
+PATCH {{host}}/rest/restaurantes/1/menus/2/disponibilidad
+
+> {% client.test("P4.4 Ahora disponible = false", () => client.assert(response.status === 200 && response.body.disponible === false, "Recibido " + response.status)); %}
+
+### P4.5 El menú 3 es del restaurante 2, no del 1 -> 404
+PATCH {{host}}/rest/restaurantes/1/menus/3/disponibilidad
+
+> {% client.test("P4.5 Menú de otro restaurante -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P4.6 Menú inexistente -> 404
+PATCH {{host}}/rest/restaurantes/1/menus/999/disponibilidad
+
+> {% client.test("P4.6 Menú inexistente -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### P4.7 Restaurante inexistente -> 404
+PATCH {{host}}/rest/restaurantes/999/menus/1/disponibilidad
+
+> {% client.test("P4.7 Restaurante inexistente -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+
+###############################################################################
+#  DELETE y LOGOUT
+###############################################################################
+
+### D.1 Borrar -> 204
+DELETE {{host}}/rest/restaurantes/{{nuevoId}}
+
+> {% client.test("D.1 DELETE -> 204", () => client.assert(response.status === 204, "Recibido " + response.status)); %}
+
+### D.2 Borrar otra vez -> 404
+DELETE {{host}}/rest/restaurantes/{{nuevoId}}
+
+> {% client.test("D.2 DELETE otra vez -> 404", () => client.assert(response.status === 404, "Recibido " + response.status)); %}
+
+### D.3 Logout -> 200
+POST {{host}}/api/auth/logout
+
+> {% client.test("D.3 Logout -> 200", () => client.assert(response.status === 200, "Recibido " + response.status)); %}
+
+### D.4 /me tras logout -> 401
+GET {{host}}/api/auth/me
+
+> {% client.test("D.4 /me tras logout -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+### D.5 DELETE tras logout -> 401
+DELETE {{host}}/rest/restaurantes/1
+
+> {% client.test("D.5 DELETE sin sesión -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}
+
+### D.6 PATCH tras logout -> 401
+PATCH {{host}}/rest/restaurantes/1/menus/1/disponibilidad
+
+> {% client.test("D.6 PATCH sin sesión -> 401", () => client.assert(response.status === 401, "Recibido " + response.status)); %}

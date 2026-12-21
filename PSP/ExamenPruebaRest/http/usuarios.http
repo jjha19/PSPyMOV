@@ -26,6 +26,9 @@
 ### 0. ¿Hay sesión? Al principio NO -> 401 Unauthorized
 GET {{host}}/api/auth/session
 
+### 0.1 Ruta protegida (/rest/series lleva @RequiresAuth) sin login -> 401
+GET {{host}}/rest/series
+
 
 ###############################################################################
 #  1. REGISTRO
@@ -200,6 +203,9 @@ POST {{host}}/api/auth/login/finalizar
 ### 6.4 ¿Hay sesión? Ahora SÍ -> 200 + usuario
 GET {{host}}/api/auth/session
 
+### 6.5 Ruta protegida (@RequiresAuth) con sesión -> 200
+GET {{host}}/rest/series/1
+
 
 ###############################################################################
 #  7. LOGOUT
@@ -210,3 +216,6 @@ POST {{host}}/api/auth/logout
 
 ### 7.2 ¿Hay sesión? Otra vez NO -> 401
 GET {{host}}/api/auth/session
+
+### 7.3 Ruta protegida sin sesión -> 401 (lo corta AuthInterceptor)
+GET {{host}}/rest/series/1

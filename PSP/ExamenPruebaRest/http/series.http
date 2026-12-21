@@ -2,10 +2,70 @@
 #  PRUEBAS CRUD DE SERIES  (Serie -> Temporadas -> Episodios)
 #  Datos iniciales (data.sql): 1 Breaking Bad, 2 Dark, 3 The Office
 #  Ejecuta en orden: el POST guarda el id creado en {{serieId}}.
+#
+#  SerieController lleva @RequiresAuth: sin login TODO da 401.
+#  El bloque 0 crea un usuario, lo activa con el correo de MailHog
+#  e inicia sesión, para que este archivo funcione por sí solo.
+#  (Necesita MailHog arrancado: docker start mailhog)
 ###############################################################################
 
 @host = http://localhost:8080
+@mailhog = http://localhost:8025
+@username = lector
+@password = 1234
+@email = lector@test.com
 
+
+###############################################################################
+#  0. SIN LOGIN -> 401  /  PREPARAR UN USUARIO Y HACER LOGIN
+###############################################################################
+
+### 0.1 Sin sesión -> 401 "Debes iniciar sesión para realizar esta operación"
+#  La respuesta la escribe AuthInterceptor: la petición no llega al controlador.
+GET {{host}}/rest/series
+
+### 0.2 Registro (si ya existe da 409; no pasa nada, sigue)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}",
+  "email": "{{email}}",
+  "nombre": "Lector de series"
+}
+
+### 0.3 Leer el código de activación del correo en MailHog
+GET {{mailhog}}/api/v2/search?kind=to&query={{email}}
+
+> {%
+    const cuerpo = response.body.items[0].Content.Body;
+    const codigo = cuerpo.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)[0];
+    client.global.set("codigoLector", codigo);
+%}
+
+### 0.4 Activar la cuenta (si ya estaba activada da 404; no pasa nada, sigue)
+GET {{host}}/auth/activar?codigo={{codigoLector}}
+
+### 0.5 Login paso 1
+POST {{host}}/api/auth/login/iniciar
+Content-Type: application/json
+
+{ "username": "{{username}}" }
+
+### 0.6 Login paso 2
+POST {{host}}/api/auth/login/comprobar
+Content-Type: application/json
+
+{ "password": "{{password}}" }
+
+### 0.7 Login paso 3 -> a partir de aquí la cookie JSESSIONID lleva al usuario logueado
+POST {{host}}/api/auth/login/finalizar
+
+
+###############################################################################
+#  CRUD (ya con sesión iniciada)
+###############################################################################
 
 ### 1. Listar todas -> 200 + array con temporadas y episodios anidados
 GET {{host}}/rest/series
@@ -88,3 +148,14 @@ DELETE {{host}}/rest/series/{{serieId}}
 
 ### 10. Ya no existe -> 404
 GET {{host}}/rest/series/{{serieId}}
+
+
+###############################################################################
+#  11. CERRAR SESIÓN -> vuelve a estar todo bloqueado
+###############################################################################
+
+### 11.1 Logout -> 200
+POST {{host}}/api/auth/logout
+
+### 11.2 Ya sin sesión -> 401
+GET {{host}}/rest/series/1

@@ -1,7 +1,7 @@
 package com.dam2.examenpruebarest.ui.controllers;
 
-import com.dam2.examenpruebarest.ui.dto.MensajeResponse;
-import com.dam2.examenpruebarest.ui.service.AuthService;
+import com.dam2.examenpruebarest.ui.dto.login.MensajeResponse;
+import com.dam2.examenpruebarest.domain.service.AuthService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

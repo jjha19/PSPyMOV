@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ee8be016-4448-48da-8833-8702e8de8d69" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/RegistroRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../ExamenPruebaRestAlvaro.zip" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/examenServletSesion.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/Configuracion.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/Estadisticas.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/Hilos/CarreraChapas.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/Hilos/Chapita.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/Jugar.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/model/Biblioteca.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/model/Jugador.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../EsqueletoExamen/src/main/java/model/Partida.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/http/series.http" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/http/series.http" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/http/usuarios.http" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/http/usuarios.http" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/ActivacionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/ActivacionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/SerieController.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/controllers/SerieController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/ConfirmarLoginRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/ConfirmarLoginRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/IniciarLoginRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/IniciarLoginRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/LoginRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/LoginRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/MensajeResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/MensajeResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/RegistroRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/UsuarioResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/dto/login/UsuarioResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/interceptor/AuthInterceptor.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/interceptor/AuthInterceptor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/service/AuthService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/domain/service/AuthService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/ui/service/EmailService.java" beforeDir="false" afterPath="$PROJECT_DIR$/../ExamenPruebaRest/src/main/java/com/dam2/examenpruebarest/domain/service/EmailService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../HilosYServlet.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/examen.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/config/ThymeleafConstants.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/config/ThymeleafInitializer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/config/UrlConstants.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/org/example/AbrirCaja.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/org/example/IniciadorCaja.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/org/example/Secretos.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/java/org/example/TresEnRaya.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/webapp/WEB-INF/templates/abrir.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ServletEsqueleto/src/main/webapp/WEB-INF/templates/iniciador.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/java/org/example/primerspring/PrimerSpringApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/java/org/example/primerspring/Primero.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/java/org/example/primerspring/domain/Cosita.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/resources/application.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/resources/static/index.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/main/resources/templates/primero.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../primerSpring/src/test/java/org/example/primerspring/PrimerSpringApplicationTests.java" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "jjha19"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/jjha19/PSPyMOV.git",
+    "accountId": "d71fd65d-40b3-4c42-922c-b08abd00ce21"
+  }
+}]]></component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "customColor": "",
+  "associatedIndex": 4
+}]]></component>
+  <component name="ProjectId" id="3NlK6q4kBNv4QhuM8rDXCwZEqc3" />
+  <component name="ProjectViewState">
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "dev",
+    "kotlin-language-version-configured": "true"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10315.125" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10315.125" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ee8be016-4448-48da-8833-8702e8de8d69" name="Changes" comment="" />
+      <created>1797816042027</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797816042027</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
